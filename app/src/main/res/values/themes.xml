@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HearMe" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/hm_background</item>
+        <item name="android:statusBarColor">@color/hm_primary</item>
+        <item name="android:navigationBarColor">@color/hm_background</item>
+    </style>
+    <color name="hm_primary">#1F3A5F</color>
+    <color name="hm_background">#FFFFFF</color>
+    <color name="hm_launcher_bg">#1F3A5F</color>
+</resources>
