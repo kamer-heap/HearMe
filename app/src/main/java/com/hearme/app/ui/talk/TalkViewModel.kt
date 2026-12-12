@@ -8,38 +8,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hearme.app.HearMeApp
 import com.hearme.app.data.Message
-import com.hearme.app.data.SignTemplate
 import com.hearme.app.data.UserPreferences
 import com.hearme.app.domain.MessageSource
-import com.hearme.app.domain.SignSentenceBuilder
 import com.hearme.app.ml.CaptionState
-import com.hearme.app.ml.HandFrame
-import com.hearme.app.ml.SignCheck
-import com.hearme.app.ml.SignDataset
-import com.hearme.app.ml.SignEngine
-import com.hearme.app.ml.SignFeatures
-import com.hearme.app.ml.SignGuess
 import com.hearme.app.ml.SpeechEngine
 import com.hearme.app.ml.SpeechError
 import com.hearme.app.service.ListeningState
 import com.hearme.app.service.ListeningStatus
 import com.hearme.app.service.SoundMonitorService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 enum class TtsProblem { NOT_READY, VOICE_MISSING, NO_ENGINE }
 
-/** What the sign screen tells the user right now. */
-enum class SignStatus { STOPPED, STARTING, NO_HAND, READING, RECOGNISED, UNSUPPORTED, CAMERA_ERROR }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TalkViewModel(private val app: HearMeApp) : ViewModel() {
@@ -209,131 +197,10 @@ class TalkViewModel(private val app: HearMeApp) : ViewModel() {
 
     fun setQuickPhrases(list: List<String>) = viewModelScope.launch { app.settings.setQuickPhrases(list) }
 
-    // ---- Sign to text (beta) ----
-    val signEngine: SignEngine get() = app.signEngine
-    val dataset = SignDataset(app)
-    val templates = app.db.signs().observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    private val _hands = MutableStateFlow(HandFrame(emptyList()))
-    val hands = _hands.asStateFlow()
-    private val _guess = MutableStateFlow<SignGuess?>(null)
-    val guess = _guess.asStateFlow()
-    private val _signStatus = MutableStateFlow(SignStatus.STOPPED)
-    val signStatus = _signStatus.asStateFlow()
-    private val sentenceBuilder = SignSentenceBuilder()
-    private val _sentence = MutableStateFlow("")
-    val sentence = _sentence.asStateFlow()
-    private val _datasetCounts = MutableStateFlow(dataset.counts())
-    val datasetCounts = _datasetCounts.asStateFlow()
-    private var signJob: Job? = null
-
-    /** Starts hand tracking and recognition. Returns false if the hand model is missing. */
-    fun startSign(): Boolean {
-        _signStatus.value = SignStatus.STARTING
-        val ok = signEngine.start()
-        if (!ok) { _signStatus.value = SignStatus.CAMERA_ERROR; return false }
-        signEngine.onFrame = { _hands.value = it }
-        signJob?.cancel()
-        signJob = viewModelScope.launch {
-            var last: String? = null
-            var streak = 0
-            while (isActive) {
-                delay(CHECK_MS)
-                when (val c = signEngine.check(templates.value)) {
-                    SignCheck.NoHand -> {
-                        _signStatus.value = SignStatus.NO_HAND
-                        streak = 0; last = null
-                        sentenceBuilder.gap()
-                    }
-                    SignCheck.Warming -> _signStatus.value = SignStatus.READING
-                    is SignCheck.Unsupported -> {
-                        streak = 0; last = null
-                        sentenceBuilder.gap()
-                        _signStatus.value = SignStatus.UNSUPPORTED
-                    }
-                    is SignCheck.Sign -> {
-                        val g = c.guess
-                        // Same sign in [STABLE_CHECKS] checks in a row before it counts (no flicker).
-                        if (g.label == last) streak++ else { last = g.label; streak = 1 }
-                        if (streak >= STABLE_CHECKS) {
-                            _guess.value = g
-                            _signStatus.value = SignStatus.RECOGNISED
-                            if (sentenceBuilder.offer(g.label, System.currentTimeMillis())) _sentence.value = sentenceBuilder.text()
-                        } else {
-                            _signStatus.value = SignStatus.READING
-                        }
-                    }
-                }
-            }
-        }
-        return true
-    }
-
-    fun stopSign() {
-        signJob?.cancel()
-        signJob = null
-        signEngine.onFrame = {}
-        signEngine.stop()
-        _hands.value = HandFrame(emptyList())
-        _signStatus.value = SignStatus.STOPPED
-    }
-
-    fun cameraFailed() { _signStatus.value = SignStatus.CAMERA_ERROR }
-
-    fun clearGuess() { _guess.value = null }
-
-    fun clearSentence() { sentenceBuilder.clear(); _sentence.value = ""; _guess.value = null }
-
-    fun undoWord() { sentenceBuilder.undo(); _sentence.value = sentenceBuilder.text() }
-
-    fun speakSentence() {
-        val s = _sentence.value
-        if (s.isNotBlank()) speak(s, MessageSource.SIGN)
-    }
-
-    /** Capture the current hand shape as one example for a taught sign. Null if no hand is visible. */
-    fun captureSample(): FloatArray? = signEngine.currentFeatures()
-
-    fun saveSign(label: String, samples: List<FloatArray>) = viewModelScope.launch {
-        app.db.signs().insert(SignTemplate(label = label.trim(), samples = samples))
-    }
-
-    fun deleteSign(t: SignTemplate) = viewModelScope.launch { app.db.signs().delete(t) }
-
-    // ---- Training data for a real model (tools/sign_training) ----
-    private val _recording = MutableStateFlow(false)
-    val recordingExample = _recording.asStateFlow()
-
-    /**
-     * Records one ~1 s example of [label] for the training CSV. The user starts signing, taps
-     * Record, and keeps signing. Returns false (via [onResult]) if no hand was seen long enough.
-     */
-    fun recordExample(label: String, onResult: (Boolean) -> Unit) {
-        if (_recording.value || label.isBlank()) return
-        _recording.value = true
-        viewModelScope.launch {
-            signEngine.clearBuffer()
-            val started = System.currentTimeMillis()
-            while (signEngine.frameCount() < SignFeatures.WINDOW && System.currentTimeMillis() - started < 3_000) delay(50)
-            val f = signEngine.sequenceFeatures()
-            val ok = f != null && runCatching { dataset.add(label, f) }.isSuccess
-            _datasetCounts.value = dataset.counts()
-            _recording.value = false
-            onResult(ok)
-        }
-    }
-
-    fun clearDataset() { dataset.clear(); _datasetCounts.value = emptyMap() }
-
     override fun onCleared() {
         stopCaptions()
-        stopSign()
         tts.stop()
         tts.shutdown()
         super.onCleared()
-    }
-
-    companion object {
-        const val CHECK_MS = 250L
-        const val STABLE_CHECKS = 3
     }
 }

@@ -124,6 +124,10 @@ interface ContactDao {
     suspend fun deleteAll()
 }
 
+/**
+ * Sign language was removed in v1.2. The table is kept (unused) so the database stays at
+ * version 1 with no migration and no risk to other data. "Delete all data" still clears it.
+ */
 @Dao
 interface SignDao {
     @Query("SELECT * FROM sign_templates ORDER BY label")
@@ -151,8 +155,10 @@ abstract class HearMeDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): HearMeDatabase =
+            // No destructive fallback: a future schema change MUST add an explicit Migration,
+            // otherwise Room fails loudly instead of silently deleting the user's history,
+            // custom sounds and contacts (v1.x used fallbackToDestructiveMigration()).
             Room.databaseBuilder(context, HearMeDatabase::class.java, "hearme.db")
-                .fallbackToDestructiveMigration()
                 .build()
     }
 }

@@ -1,3 +1,24 @@
+# HearMe 1.2 — Stage 2: safe cleanup (branch `stage2-cleanup`)
+
+**Removed (sign language, not required):** `ml/SignEngine.kt`, `ml/SignModel.kt`,
+`ml/SignFeatures.kt`, `ml/SignDataset.kt`, `domain/SignSentenceBuilder.kt`,
+`ui/talk/SignTab.kt`, `SignSentenceBuilderTest.kt`, `tools/sign_training/`, `SIGN_LANGUAGE.md`,
+`res/xml/file_paths.xml`, 50 `sign_*` strings (EN + UR), CAMERA permission, camera feature,
+FileProvider, CameraX and MediaPipe dependencies.
+
+**Kept on purpose:**
+- `SignTemplate` table + `SignDao` (unused): keeps the database at version 1, no migration,
+  no risk to history/custom sounds/contacts. "Delete all data" still clears it.
+- `MessageSource.SIGN` and the "Me (signed)" label: old history rows may contain it; removing
+  it would crash when those rows load.
+- SOS + Contacts: complete and integrated (Settings, Alert screen, Home tile) — kept.
+- Flashlight still works without CAMERA permission (`CameraManager.setTorchMode`).
+
+**Data safety:** removed `fallbackToDestructiveMigration()`. A future schema change now needs
+an explicit Migration instead of silently deleting all user data.
+
+---
+
 # HearMe 1.1 – what was wrong, why, and what changed
 
 This update fixes the existing project (it was not recreated). Every screen and feature of 1.0

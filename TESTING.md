@@ -7,16 +7,15 @@
 | Every Kotlin file parses (tree-sitter Kotlin grammar) | ✅ 0 syntax errors |
 | Every icon/function used is imported; every string key exists in English **and** Urdu with the same placeholders | ✅ |
 | Sound decision logic (Python port of `SoundDetector`, reads the real `BuiltInSounds.kt`) on 8 scenarios incl. "fire alarm with a Baby-cry side score" | ✅ picks fire alarm; 0 failures |
-| Sign model training + export (`train_sign_model.py`) on generated data, 2 and 7 labels | ✅ export matches scikit-learn within 1e-5 |
 | Gradle build / Android Studio compile | ❌ **not possible here** (no Android SDK, Maven blocked) |
 | Kotlin unit tests (`./gradlew test`) | ❌ not run here – run them yourself |
-| Anything on a phone (microphone, YAMNet scores, vibration, torch, camera, captions, TTS) | ❌ **not tested** – needs your device |
+| Anything on a phone (microphone, YAMNet scores, vibration, torch, captions, TTS) | ❌ **not tested** – needs your device |
 
 So: the logic is checked, but **no feature has been proven on a real phone yet**. Please run
 the checklist below and note the results.
 
 ## Before you start
-1. Copy `yamnet.tflite` and `hand_landmarker.task` into `app/src/main/assets/` (see `PUT_MODELS_HERE.md`).
+1. Copy `yamnet.tflite` into `app/src/main/assets/` (see `PUT_MODELS_HERE.md`).
 2. Android Studio → *Build → Make Project*. Fix anything red (send me the messages if stuck).
 3. *Run ▶* on a **real phone** with USB debugging on.
 4. In Android Studio run the unit tests: right-click `app/src/test` → *Run 'Tests in test'*.
@@ -41,13 +40,9 @@ the checklist below and note the results.
 | 14 | Settings saved | Change text size, theme, switches; close and reopen app | Same values |
 | 15 | Talk – captions | Talk → Listen → Start captions, speak English | Status "Hearing speech…", text appears; keeps working for several sentences |
 | 16 | Talk – speak | Type tab → type → Speak | Phone speaks; volume warning if media volume is 0 |
-| 17 | Camera preview | Sign → Start recognition | Preview shows, dots on your hand |
-| 18 | Hand landmarks | Show hand / hide hand | "Reading your sign…" / "No hand seen" |
-| 19 | Sign → text | Teach "hello" (or install a trained model), then sign it | "Recognised: Hello", word added to sentence |
-| 20 | Sentence | Sign two different supported signs | "Hello thank you"; holding one sign adds it only once |
 | 21 | Background | Start listening, lock phone 30 min, play alarm | Alert appears on lock screen |
-| 22 | Permission denied | Deny microphone / camera | Clear message with "Open settings", no crash |
-| 23 | Switching screens | Move quickly between all tabs while listening | No crash; captions/camera stop when you leave them |
+| 22 | Permission denied | Deny microphone | Clear message with "Open settings", no crash |
+| 23 | Switching screens | Move quickly between all tabs while listening | No crash; captions stop when you leave them |
 | 24 | Old features | History, contacts, SOS, Add my sound wizard, Help, Urdu language | All still work |
 
 ### Tuning detection with evidence

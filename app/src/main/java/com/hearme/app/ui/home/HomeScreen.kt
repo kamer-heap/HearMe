@@ -42,7 +42,6 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -203,7 +202,6 @@ fun HomeScreen(
                     listOf(
                         QuickAction(R.string.home_start_talking, Icons.Filled.RecordVoiceOver) { onOpenTalk(0) },
                         QuickAction(R.string.home_type_to_speak, Icons.Filled.Keyboard) { onOpenTalk(1) },
-                        QuickAction(R.string.home_sign_to_text, Icons.Filled.PanTool) { onOpenTalk(2) },
                         QuickAction(R.string.home_my_sounds, Icons.Filled.GraphicEq, onOpenSounds),
                         QuickAction(R.string.soundcheck_title, Icons.Filled.Equalizer, onOpenSoundCheck),
                         QuickAction(R.string.set_sos_now, Icons.Filled.Sms) {

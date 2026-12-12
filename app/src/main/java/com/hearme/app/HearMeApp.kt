@@ -5,7 +5,6 @@ import com.hearme.app.data.HearMeDatabase
 import com.hearme.app.data.SettingsRepository
 import com.hearme.app.data.SoundProfile
 import com.hearme.app.domain.BuiltInSounds
-import com.hearme.app.ml.SignEngine
 import com.hearme.app.ml.SoundEngine
 import com.hearme.app.service.AlertDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +21,6 @@ class HearMeApp : Application() {
     val db by lazy { HearMeDatabase.create(this) }
     val settings by lazy { SettingsRepository(this) }
     val soundEngine by lazy { SoundEngine(this) }
-    val signEngine by lazy { SignEngine(this) }
     val dispatcher by lazy { AlertDispatcher(this, settings, appScope) }
 
     override fun onCreate() {

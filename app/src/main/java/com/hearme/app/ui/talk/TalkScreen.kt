@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.filled.ZoomIn
@@ -107,7 +106,7 @@ import com.hearme.app.ui.theme.HM
 @Composable
 fun TalkScreen(startTab: Int) {
     val vm = appViewModel { TalkViewModel(it) }
-    var tab by rememberSaveable(startTab) { mutableIntStateOf(startTab) }
+    var tab by rememberSaveable(startTab) { mutableIntStateOf(startTab.coerceIn(0, 1)) }
     var cardText by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize()) {
@@ -116,7 +115,6 @@ fun TalkScreen(startTab: Int) {
             listOf(
                 Triple(R.string.talk_listen, Icons.Filled.Mic, 0),
                 Triple(R.string.talk_type, Icons.Filled.Keyboard, 1),
-                Triple(R.string.talk_sign, Icons.Filled.PanTool, 2),
             ).forEach { (label, icon, i) ->
                 Tab(
                     selected = tab == i,
@@ -130,8 +128,7 @@ fun TalkScreen(startTab: Int) {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 0 -> ListenTab(vm, onShowCard = { cardText = it })
-                1 -> TypeTab(vm, onShowCard = { cardText = it })
-                else -> SignTab(vm, onShowCard = { cardText = it })
+                else -> TypeTab(vm, onShowCard = { cardText = it })
             }
         }
     }

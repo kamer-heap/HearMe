@@ -62,7 +62,7 @@ data class EmergencyContact(
     val phone: String,
 )
 
-/** A sign the user taught HearMe (Sign mode works with no extra model this way). */
+/** Legacy (v1.0–1.1 Sign mode, removed in v1.2). Kept so the Room schema is unchanged. */
 @Entity(tableName = "sign_templates")
 data class SignTemplate(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

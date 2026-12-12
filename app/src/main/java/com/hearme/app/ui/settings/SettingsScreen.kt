@@ -112,7 +112,7 @@ class SettingsViewModel(val app: HearMeApp) : ViewModel() {
     fun replayOnboarding() = viewModelScope.launch { s.setOnboardingDone(false) }
     fun test(sev: Severity) = app.dispatcher.testAsync(sev, prefs.value.mode)
 
-    /** "Delete all data" (DP9, spec 4.5): history, custom sounds, signs, contacts. Settings reset too. */
+    /** "Delete all data" (DP9, spec 4.5): history, custom sounds, contacts (and any signs stored by v1.x). Settings reset too. */
     fun deleteAll(context: android.content.Context) = viewModelScope.launch {
         MainActivity.stopListening(context)
         app.db.alerts().deleteAll()

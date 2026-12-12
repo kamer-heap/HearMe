@@ -32,7 +32,7 @@ android {
     buildFeatures { compose = true }
 
     // ML model files must stay uncompressed so they can be memory-mapped.
-    androidResources { noCompress += listOf("tflite", "task") }
+    androidResources { noCompress += listOf("tflite") }
 }
 
 dependencies {
@@ -60,15 +60,8 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
-    // Camera for Sign mode
-    implementation("androidx.camera:camera-core:1.4.1")
-    implementation("androidx.camera:camera-camera2:1.4.1")
-    implementation("androidx.camera:camera-lifecycle:1.4.1")
-    implementation("androidx.camera:camera-view:1.4.1")
-
     // On-device ML
     implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")   // YAMNet sound events
-    implementation("com.google.mediapipe:tasks-vision:0.10.20")         // Hand landmarks
 
     testImplementation("junit:junit:4.13.2")
 }

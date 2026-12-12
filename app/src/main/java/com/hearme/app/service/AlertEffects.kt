@@ -139,7 +139,7 @@ class AlertEffects(context: Context, private val scope: CoroutineScope) {
         while (kotlinx.coroutines.currentCoroutineContext().isActive) {
             if (sev.flashes in 1..done) break
             if (sev.flashes < 0 && System.currentTimeMillis() - started > Severity.CRITICAL_MAX_MS) break
-            if (!setTorch(true)) return // camera busy (for example Sign mode) or no permission
+            if (!setTorch(true)) return // camera busy (another app is using it) or no flash
             delay(BLINK_ON_MS)
             setTorch(false)
             delay(BLINK_OFF_MS)

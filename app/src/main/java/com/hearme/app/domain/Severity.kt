@@ -32,6 +32,7 @@ enum class Severity(val vibration: LongArray, val rank: Int, val vibrationCycles
 
 enum class Mode { HOME, ROAD, CLASS, HOSPITAL }
 
+/** SIGN is no longer produced (sign mode removed) but stays so old history rows still load. */
 enum class MessageSource { SPEECH, TYPED, SIGN }
 
 enum class ThemeChoice { SYSTEM, LIGHT, DARK, HIGH_CONTRAST }
