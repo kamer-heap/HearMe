@@ -21,9 +21,9 @@ import com.hearme.app.ui.theme.HM
 
 /** DP2: severity = colour + icon + text label + vibration pattern, the same everywhere. */
 fun severityColor(s: Severity): Color = when (s) {
-    Severity.CRITICAL -> HM.Critical
-    Severity.HIGH -> HM.High
-    Severity.MEDIUM -> HM.Medium
+    Severity.CRITICAL -> HM.CriticalAlert
+    Severity.HIGH -> HM.HighAlert
+    Severity.MEDIUM -> HM.MediumAlert
     Severity.LOW -> HM.Low
     Severity.OFF -> HM.Off
 }

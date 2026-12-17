@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -75,15 +77,17 @@ import com.hearme.app.R
 import com.hearme.app.data.UserPreferences
 import com.hearme.app.domain.Mode
 import com.hearme.app.ui.components.BigButton
+import com.hearme.app.ui.components.BigOutlinedButton
 import com.hearme.app.ui.components.ModeChips
 import com.hearme.app.ui.modeHint
 import com.hearme.app.ui.settings.TestAlertButtons
 import com.hearme.app.ui.theme.HM
+import com.hearme.app.service.SosHelper
 import kotlinx.coroutines.launch
 
 /**
  * First launch (spec 5.1): Welcome + safety > Permissions (explained first) >
- * Preferences (language, text size with live preview, starting mode) > Test my alerts.
+ * Preferences (language, text size with live preview, starting mode) > Location > Test my alerts.
  */
 @Composable
 fun OnboardingScreen(onFinished: (startListening: Boolean) -> Unit) {
@@ -91,7 +95,7 @@ fun OnboardingScreen(onFinished: (startListening: Boolean) -> Unit) {
     val app = context.applicationContext as HearMeApp
     val prefs by app.settings.prefs.collectAsStateWithLifecycle(initialValue = UserPreferences())
     var step by rememberSaveable { mutableIntStateOf(0) }
-    val total = 4
+    val total = 5
 
     val finish = { start: Boolean ->
         app.appScope.launch { app.settings.setOnboardingDone(true) }
@@ -103,8 +107,8 @@ fun OnboardingScreen(onFinished: (startListening: Boolean) -> Unit) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.onb_step, step + 1, total), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                if (step in 1..2) {
-                    TextButton(onClick = { step = 3 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_skip)) }
+                if (step in 1..3) {
+                    TextButton(onClick = { step = 4 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_skip)) }
                 }
             }
             LinearProgressIndicator(progress = { (step + 1) / total.toFloat() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -116,13 +120,14 @@ fun OnboardingScreen(onFinished: (startListening: Boolean) -> Unit) {
                     0 -> Welcome()
                     1 -> Permissions(onDone = { step = 2 })
                     2 -> Preferences(prefs, app)
+                    3 -> LocationPermission()
                     else -> TestAlerts(app, prefs.mode)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step > 0) {
                     OutlinedButton(
-                        onClick = { step-- }, modifier = Modifier.weight(1f).heightIn(min = 56.dp), shape = RoundedCornerShape(12.dp),
+                        onClick = { step-- }, modifier = Modifier.weight(1f).heightIn(min = 56.dp), shape = RoundedCornerShape(50),
                     ) { Text(stringResource(R.string.action_back)) }
                 }
                 if (step < total - 1) {
@@ -160,7 +165,11 @@ private fun Welcome() {
     Feature(Icons.Filled.RecordVoiceOver, stringResource(R.string.onb_feature_talk))
     Feature(Icons.Filled.Vibration, stringResource(R.string.onb_feature_feel))
     // Safety statement must appear in onboarding (spec 1.2)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, HM.CardOutline),
+    ) {
         Row(Modifier.padding(14.dp)) {
             Icon(Icons.Filled.Info, contentDescription = null)
             Spacer(Modifier.width(10.dp))
@@ -220,7 +229,11 @@ private fun Permissions(onDone: () -> Unit) {
 
 @Composable
 private fun PermissionCard(icon: ImageVector, title: String, why: String, granted: Boolean) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, HM.CardOutline),
+    ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(12.dp))
@@ -231,6 +244,41 @@ private fun PermissionCard(icon: ImageVector, title: String, why: String, grante
             if (granted) Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.state_on), tint = HM.Success)
         }
     }
+}
+
+@Composable
+private fun LocationPermission() {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(SosHelper.hasLocationPermission(context)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        granted = SosHelper.hasLocationPermission(context)
+    }
+
+    Text(stringResource(R.string.onb_location_title), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.onb_location_body), style = MaterialTheme.typography.bodyLarge)
+    PermissionCard(
+        Icons.Filled.LocationOn,
+        stringResource(R.string.onb_location_title),
+        stringResource(R.string.contacts_location_why),
+        granted,
+    )
+    if (!granted) {
+        BigOutlinedButton(
+            text = stringResource(R.string.action_allow_location),
+            icon = Icons.Filled.LocationOn,
+            onClick = {
+                launcher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                    ),
+                )
+            },
+        )
+    } else {
+        Text(stringResource(R.string.contacts_location_on), style = MaterialTheme.typography.titleMedium, color = HM.Success)
+    }
+    Text(stringResource(R.string.onb_location_optional), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -261,7 +309,11 @@ private fun Preferences(prefs: UserPreferences, app: HearMeApp) {
         valueRange = 0.85f..2f, steps = 22,
         modifier = Modifier.semantics { contentDescription = context.getString(R.string.set_text_size_cd) },
     )
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, HM.CardOutline),
+    ) {
         Text(stringResource(R.string.set_text_preview), fontSize = (16 * scale / prefs.textScale).sp, modifier = Modifier.padding(14.dp))
     }
     Text(stringResource(R.string.onb_pref_mode), style = MaterialTheme.typography.titleMedium)

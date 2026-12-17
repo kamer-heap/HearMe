@@ -247,7 +247,7 @@ private fun StatusCard(
     val haptic = rememberHaptic()
     val on = status == ListeningStatus.On || status == ListeningStatus.Starting || status is ListeningStatus.Paused
     val (bg, fg) = when (status) {
-        ListeningStatus.On -> HM.Success to Color.White
+        ListeningStatus.On -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         ListeningStatus.Starting -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
         is ListeningStatus.Paused -> HM.High to Color.White
         is ListeningStatus.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
@@ -267,6 +267,7 @@ private fun StatusCard(
         colors = CardDefaults.cardColors(containerColor = bg, contentColor = fg),
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, HM.CardOutline),
     ) {
         Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -355,8 +356,9 @@ fun AlertRow(e: AlertEvent, trailing: (@Composable () -> Unit)? = null) {
         colors = CardDefaults.cardColors(
             containerColor = if (e.severity == Severity.CRITICAL) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer,
         ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
+        border = androidx.compose.foundation.BorderStroke(1.dp, HM.CardOutline),
     ) {
         Row(Modifier.padding(12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -383,7 +385,8 @@ fun AlertRow(e: AlertEvent, trailing: (@Composable () -> Unit)? = null) {
 private fun EmptyAlerts(onTest: () -> Unit, onSounds: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, HM.CardOutline),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.home_no_alerts), style = MaterialTheme.typography.bodyLarge)
@@ -400,7 +403,8 @@ private fun EmptyAlerts(onTest: () -> Unit, onSounds: () -> Unit) {
 private fun BatteryHint(onFix: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, HM.CardOutline),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.BatteryAlert, contentDescription = null)
@@ -451,6 +455,7 @@ private fun QuickActions(actions: List<QuickAction>) {
                     modifier = Modifier.width(tileWidth).heightIn(min = 96.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, HM.CardOutline),
                 ) {
                     Column(
                         Modifier.fillMaxWidth().padding(10.dp),

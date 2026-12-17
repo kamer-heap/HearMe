@@ -307,6 +307,9 @@
     <string name="onb_test_ready">سب تیار ہے!</string>
     <string name="onb_finish_start">سننا شروع کریں</string>
     <string name="onb_finish_later">ابھی نہیں – ہوم پر جائیں</string>
+    <string name="onb_location_title">SOS کے لیے مقام</string>
+    <string name="onb_location_body">مقام کی اجازت اختیاری ہے۔ اجازت ہو تو HearMe SOS پیغام میں آپ کا مقام شامل کر سکتا ہے۔</string>
+    <string name="onb_location_optional">بعد میں ترتیبات میں بدل سکتے ہیں۔</string>
     <string-array name="default_quick_phrases">
         <item>براہ کرم دوبارہ کہیں</item>
         <item>براہ کرم آہستہ بولیں</item>

@@ -5,7 +5,7 @@
         <item name="android:statusBarColor">@color/hm_primary</item>
         <item name="android:navigationBarColor">@color/hm_background</item>
     </style>
-    <color name="hm_primary">#1F3A5F</color>
-    <color name="hm_background">#FFFFFF</color>
-    <color name="hm_launcher_bg">#1F3A5F</color>
+    <color name="hm_primary">#0F5F73</color>
+    <color name="hm_background">#F7FAFB</color>
+    <color name="hm_launcher_bg">#0F5F73</color>
 </resources>

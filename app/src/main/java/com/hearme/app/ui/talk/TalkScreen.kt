@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Mic
@@ -300,6 +302,7 @@ private fun CaptionBubble(m: Message, sizeSp: Int, onShowCard: (String) -> Unit)
                 contentColor = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier.widthIn(max = 340.dp),
+            border = BorderStroke(1.dp, HM.CardOutline),
         ) {
             Column(Modifier.padding(14.dp)) {
                 Text(
@@ -390,6 +393,8 @@ private fun TypeTab(vm: TalkViewModel, onShowCard: (String) -> Unit) {
     val messages by vm.messages.collectAsStateWithLifecycle()
     var text by rememberSaveable { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var editIndex by rememberSaveable { mutableIntStateOf(-1) }
+    var editText by rememberSaveable { mutableStateOf("") }
     val defaults = stringArrayResource(R.array.default_quick_phrases).toList()
     val phrases = prefs.quickPhrases.ifEmpty { defaults }
 
@@ -454,19 +459,48 @@ private fun TypeTab(vm: TalkViewModel, onShowCard: (String) -> Unit) {
             }
         }
         Text(stringResource(R.string.quick_phrases_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        phrases.forEach { p ->
+        phrases.forEachIndexed { index, p ->
             Card(
                 onClick = { if (!editing) { text = p; vm.speak(p) } },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, HM.CardOutline),
             ) {
                 Row(Modifier.padding(horizontal = 16.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(p, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     if (editing) {
-                        IconButton(onClick = { vm.setQuickPhrases(phrases - p) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_remove_phrase, p))
+                        if (editIndex == index) {
+                            OutlinedTextField(
+                                value = editText,
+                                onValueChange = { editText = it },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                            )
+                            TextButton(
+                                onClick = {
+                                    val trimmed = editText.trim()
+                                    if (trimmed.isNotBlank()) {
+                                        vm.setQuickPhrases(phrases.mapIndexed { i, value -> if (i == index) trimmed else value }.distinct())
+                                    }
+                                    editIndex = -1
+                                    editText = ""
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.action_save)) }
+                        } else {
+                            Text(p, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            IconButton(onClick = {
+                                editIndex = index
+                                editText = p
+                            }, modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit))
+                            }
+                            IconButton(onClick = { vm.setQuickPhrases(phrases - p) }, modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_remove_phrase, p))
+                            }
                         }
                     } else {
+                        Text(p, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
                     }
                 }

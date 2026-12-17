@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -169,7 +170,11 @@ fun SettingsScreen(
                     valueRange = 0.85f..2f, steps = 22,
                     modifier = Modifier.semantics { contentDescription = context.getString(R.string.set_text_size_cd) },
                 )
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, com.hearme.app.ui.theme.HM.CardOutline),
+                ) {
                     Text(
                         stringResource(R.string.set_text_preview),
                         fontSize = (16 * scale / prefs.textScale).sp, // live preview before release
@@ -259,7 +264,7 @@ fun SettingsScreen(
                 }
                 LinkRow(Icons.Filled.History, stringResource(R.string.history_title), stringResource(R.string.set_history_hint), onOpenHistory)
                 Text(stringResource(R.string.set_privacy_summary), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(50)) {
                     Icon(Icons.Filled.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.set_delete_all), color = MaterialTheme.colorScheme.error)
@@ -272,6 +277,8 @@ fun SettingsScreen(
                 LinkRow(Icons.Filled.Replay, stringResource(R.string.set_replay_intro), stringResource(R.string.set_replay_intro_hint)) { vm.replayOnboarding() }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, com.hearme.app.ui.theme.HM.CardOutline),
                 ) {
                     Row(Modifier.padding(14.dp)) {
                         Icon(Icons.Filled.Info, contentDescription = null)

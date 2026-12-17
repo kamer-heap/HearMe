@@ -43,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -127,8 +128,9 @@ fun SoundsScreen(onAddSound: () -> Unit, onOpenSoundCheck: () -> Unit = {}) {
                 Card(
                     onClick = onOpenSoundCheck,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, com.hearme.app.ui.theme.HM.CardOutline),
                 ) {
                     Row(Modifier.padding(14.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Equalizer, contentDescription = null)
@@ -210,7 +212,8 @@ private fun SoundCard(
     val stateText = stringResource(if (p.enabled) R.string.state_on else R.string.state_off)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, com.hearme.app.ui.theme.HM.CardOutline),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

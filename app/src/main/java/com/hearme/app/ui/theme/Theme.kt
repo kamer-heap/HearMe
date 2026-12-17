@@ -16,22 +16,26 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import com.hearme.app.domain.ThemeChoice
 
-/** Tokens from spec 6.1 (all pairs checked at WCAG AA 4.5:1 or better). */
+/** Shared HearMe tokens from the Figma design. */
 object HM {
-    val Primary = Color(0xFF1F3A5F)
-    val Body = Color(0xFF1B1F23)
-    val Secondary = Color(0xFF4A5560)
+    val Primary = Color(0xFF0F5F73)
+    val Body = Color(0xFF14212B)
+    val Secondary = Color(0xFF6B7C88)
     val Critical = Color(0xFFB3261E)
-    val High = Color(0xFFA04F00)
-    val Medium = Color(0xFF0B57A4)
-    val Low = Color(0xFF4A5560)
-    val Custom = Color(0xFF6B4C9A)
+    val High = Color(0xFFB45309)
+    val Medium = Color(0xFF2F4BC0)
+    val Low = Color(0xFF5F6B73)
+    val Custom = Color(0xFF0F5F73)
     val Success = Color(0xFF1B6E3C)
     val CriticalTint = Color(0xFFFDECEA)
-    val SurfaceTint = Color(0xFFEAF1F8)
+    val SurfaceTint = Color(0xFFCFEAF1)
     val Off = Color(0xFF5F6770)
-    /** Warm accent for decoration only (never behind text). */
-    val Accent = Color(0xFFF28C28)
+    val Accent = Color(0xFF79C8CA)
+    val Background = Color(0xFFF7FAFB)
+    val CardOutline = Color(0xFFDBE6E8)
+    val CriticalAlert = Color(0xFF93000A)
+    val HighAlert = Color(0xFF7A3E00)
+    val MediumAlert = Color(0xFF1F2F8F)
 }
 
 private val LightColors = lightColorScheme(
@@ -40,7 +44,7 @@ private val LightColors = lightColorScheme(
     secondary = HM.Success, onSecondary = Color.White,
     secondaryContainer = Color(0xFFE3F2E8), onSecondaryContainer = Color(0xFF0F4425),
     tertiary = HM.Custom, onTertiary = Color.White,
-    background = Color(0xFFF7F9FC), onBackground = HM.Body,
+    background = HM.Background, onBackground = HM.Body,
     surface = Color.White, onSurface = HM.Body,
     surfaceVariant = HM.SurfaceTint, onSurfaceVariant = HM.Secondary,
     surfaceContainer = Color(0xFFF1F5FA), surfaceContainerHigh = Color(0xFFEAF1F8),
@@ -51,8 +55,8 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFA9C7EE), onPrimary = Color(0xFF0B2340),
-    primaryContainer = HM.Primary, onPrimaryContainer = Color(0xFFD6E6FA),
+    primary = Color(0xFF99DDF0), onPrimary = Color(0xFF12242C),
+    primaryContainer = Color(0xFF234654), onPrimaryContainer = Color(0xFFEAF4F8),
     secondary = Color(0xFF8ED8A6), onSecondary = Color(0xFF00391B),
     secondaryContainer = Color(0xFF1B4D2E), onSecondaryContainer = Color(0xFFC6F0D3),
     tertiary = Color(0xFFD2BCF5), onTertiary = Color(0xFF3A2463),

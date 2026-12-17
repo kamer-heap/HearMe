@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
@@ -54,6 +56,7 @@ import com.hearme.app.ui.components.BigButton
 import com.hearme.app.ui.components.ConfirmDialog
 import com.hearme.app.ui.components.HMTopBar
 import com.hearme.app.ui.components.InfoCard
+import com.hearme.app.ui.theme.HM
 import kotlinx.coroutines.launch
 
 @Composable
@@ -73,7 +76,11 @@ fun ContactsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.contacts_intro), style = MaterialTheme.typography.bodyLarge)
             contacts.forEach { c ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, HM.CardOutline),
+                ) {
                     Row(Modifier.padding(12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(32.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

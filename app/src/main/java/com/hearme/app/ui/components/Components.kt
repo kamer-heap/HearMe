@@ -68,6 +68,7 @@ import com.hearme.app.ui.severityColor
 import com.hearme.app.ui.severityIcon
 import com.hearme.app.ui.severityLabel
 import com.hearme.app.ui.theme.HM
+import androidx.compose.foundation.BorderStroke
 
 /** Short haptic tick for important actions (spec 6.5). */
 @Composable
@@ -79,18 +80,19 @@ fun rememberHaptic(): () -> Unit {
 /** Severity badge: icon + text + colour, never colour alone (DP2, WCAG 1.4.1). */
 @Composable
 fun SeverityBadge(severity: Severity, modifier: Modifier = Modifier, custom: Boolean = false) {
-    val bg = if (custom && severity != Severity.OFF) HM.Custom else severityColor(severity)
+    val fg = if (custom && severity != Severity.OFF) HM.Custom else severityColor(severity)
     val label = stringResource(severityLabel(severity))
     Row(
         modifier
-            .background(bg, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .border(1.dp, HM.CardOutline, RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 6.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(severityIcon(severity), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Icon(severityIcon(severity), contentDescription = null, tint = fg, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(label, color = fg, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -124,7 +126,7 @@ fun BigButton(
         onClick = { haptic(); onClick() },
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -142,7 +144,7 @@ fun BigOutlinedButton(text: String, icon: ImageVector?, onClick: () -> Unit, mod
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(50),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
@@ -188,7 +190,8 @@ fun ErrorBanner(message: String, actionLabel: String?, onAction: () -> Unit, mod
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, HM.CardOutline),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.ErrorOutline, contentDescription = null, modifier = Modifier.size(28.dp))
@@ -212,7 +215,7 @@ fun InfoCard(text: String, icon: ImageVector, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
@@ -338,6 +341,7 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = container),
+        border = BorderStroke(1.dp, HM.CardOutline),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

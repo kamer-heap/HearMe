@@ -309,6 +309,9 @@
     <string name="onb_test_ready">All set!</string>
     <string name="onb_finish_start">Start listening</string>
     <string name="onb_finish_later">Not now – go to Home</string>
+    <string name="onb_location_title">Location for SOS</string>
+    <string name="onb_location_body">Location is optional. If allowed, HearMe can add your location to a SOS message.</string>
+    <string name="onb_location_optional">You can change this later in Settings.</string>
     <string-array name="default_quick_phrases">
         <item>Please say that again</item>
         <item>Please speak slower</item>

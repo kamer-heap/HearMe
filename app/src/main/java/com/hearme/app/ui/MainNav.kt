@@ -71,8 +71,8 @@ private data class Tab(val route: String, val nav: String, val label: Int, val i
 /** Four bottom tabs (Hick's law, Material 3 recommends 3-5). */
 private val tabs = listOf(
     Tab(Routes.HOME, Routes.HOME, R.string.tab_home, Icons.Filled.Home),
-    Tab(Routes.TALK, Routes.talk(0), R.string.tab_talk, Icons.Filled.Chat),
     Tab(Routes.SOUNDS, Routes.SOUNDS, R.string.tab_sounds, Icons.Filled.GraphicEq),
+    Tab(Routes.TALK, Routes.talk(0), R.string.tab_talk, Icons.Filled.Chat),
     Tab(Routes.SETTINGS, Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings),
 )
 

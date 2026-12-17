@@ -237,7 +237,7 @@ fun AddSoundWizard(onClose: () -> Unit) {
             OutlinedButton(
                 onClick = { if (step > 1) step-- else onClose() },
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(50),
             ) { Text(stringResource(if (step > 1) R.string.action_back else R.string.action_cancel)) }
             val saved = stringResource(R.string.wizard_saved, name.trim())
             BigButton(
@@ -354,7 +354,10 @@ private fun StepTest(vm: AddSoundViewModel, name: String, onMoreSamples: () -> U
             Text(stringResource(R.string.wizard_test_listening), style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(progress = { level }, modifier = Modifier.fillMaxWidth().height(10.dp))
         }
-        TestResult.FOUND -> Card(colors = CardDefaults.cardColors(containerColor = HM.Success, contentColor = Color.White)) {
+        TestResult.FOUND -> Card(
+            colors = CardDefaults.cardColors(containerColor = HM.Success, contentColor = Color.White),
+            shape = RoundedCornerShape(16.dp),
+        ) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(Modifier.width(12.dp))
@@ -378,6 +381,7 @@ private fun StepSeverity(name: String, severity: Severity, onPick: (Severity) ->
                 colors = CardDefaults.cardColors(
                     containerColor = if (s == severity) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                 ),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().selectable(selected = s == severity, role = Role.RadioButton) { onPick(s) },
             ) {
                 Row(Modifier.padding(12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

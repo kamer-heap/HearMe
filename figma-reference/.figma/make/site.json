@@ -1,0 +1,10 @@
+{
+  "description": "A Deaf and hard-of-hearing accessibility app that detects important sounds, captions conversations, and speaks typed text aloud to support safer, easier communication.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
