@@ -8,3 +8,10 @@
 /captures
 .externalNativeBuild
 .cxx
+build/
+.gradle/
+.idea/
+local.properties
+*.apk
+*.jks
+*.keystore
