@@ -1,6 +1,7 @@
 package com.hearme.app.domain
 
 import com.hearme.app.data.SoundProfile
+import com.hearme.app.data.isCustom
 
 /** A sound that should become an alert (or a silent history entry for LOW). */
 data class Decision(
