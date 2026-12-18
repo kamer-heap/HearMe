@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -77,10 +78,25 @@ fun rememberHaptic(): () -> Unit {
     return remember(view) { { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) } }
 }
 
+/** Figma dark-mode severity colours (light enough to read on dark cards). */
+private fun darkSeverityColor(s: Severity): Color = when (s) {
+    Severity.CRITICAL -> Color(0xFFFFB4AB)
+    Severity.HIGH -> Color(0xFFFFC388)
+    Severity.MEDIUM -> Color(0xFFBFC8FF)
+    Severity.LOW -> Color(0xFFBBC8CE)
+    Severity.OFF -> Color(0xFFA4B4BE)
+}
+
 /** Severity badge: icon + text + colour, never colour alone (DP2, WCAG 1.4.1). */
 @Composable
 fun SeverityBadge(severity: Severity, modifier: Modifier = Modifier, custom: Boolean = false) {
-    val fg = if (custom && severity != Severity.OFF) HM.Custom else severityColor(severity)
+    // Dark and high-contrast themes need the lighter Figma severity colours, or the badge text is hard to read.
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val fg = when {
+        custom && severity != Severity.OFF -> if (dark) MaterialTheme.colorScheme.primary else HM.Custom
+        dark -> darkSeverityColor(severity)
+        else -> severityColor(severity)
+    }
     val label = stringResource(severityLabel(severity))
     Row(
         modifier

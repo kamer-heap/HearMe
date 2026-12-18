@@ -308,7 +308,7 @@ private fun StatusCard(
                 val last by ListeningState.lastHeard.collectAsStateWithLifecycle()
                 Text(stringResource(R.string.home_mic_level), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(4.dp))
-                LevelMeter(level, color = Color.White, track = Color.White.copy(alpha = 0.3f))
+                LevelMeter(level, color = MaterialTheme.colorScheme.primary, track = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
                 if (last != null) {
                     Spacer(Modifier.height(6.dp))
                     Text(stringResource(R.string.home_last_alert, last.orEmpty()), style = MaterialTheme.typography.bodyMedium)
